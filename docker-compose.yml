@@ -1,0 +1,36 @@
+version: "3.9"
+services:
+  app:
+    build: .
+    image: densenet-bench:latest
+    environment:
+      - GPU_ENABLED=true
+      - BATCH_SIZES=1,4,8,16,32
+      - OPTIMIZATIONS=baseline,amp_channels_last,fp16_static,compile,torchscript
+      - VAL_DATASET=CIFAR10  # or IMAGENET_FOLDER
+      - VAL_DATA_DIR=/app/data/val  # used when VAL_DATASET=IMAGENET_FOLDER
+      - EVAL_SAMPLES=1000
+      - LOG_DIR=/app/logs/tensorboard
+      - RESULTS_DIR=/app/results
+      - PROFILES_DIR=/app/results/profiles
+      - MODELS_DIR=/app/results/models
+    volumes:
+      - ./results:/app/results
+      - ./logs:/app/logs
+      - ./data:/app/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    gpus: "all"
+
+  tensorboard:
+    image: python:3.11-slim
+    command: bash -lc "pip install --no-cache-dir tensorboard && tensorboard --logdir /logs/tensorboard --bind_all"
+    ports:
+      - "6006:6006"
+    volumes:
+      - ./logs:/logs
+    depends_on:
+      - app

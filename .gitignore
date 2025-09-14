@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+.venv/
+.uv/
+logs/
+results/
+data/
+*.log
+.DS_Store
